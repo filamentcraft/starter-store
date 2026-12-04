@@ -33,6 +33,7 @@ final class ProductPage extends Page
                 'show_related' => true,
                 'related_heading' => 'Goes well with',
                 'preview_slug' => 'tide-mug',
+                'sticky_gallery' => true,
             ]),
 
             $this->section(FaqSection::class, [

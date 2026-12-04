@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Blueprints\Pages;
 
-use App\Blueprints\KilnStreetSite;
+use App\Themes\KilnLook;
 use FilamentCraft\Sections\Builtin\GallerySection;
 use FilamentCraft\Sections\Builtin\ImageTextSection;
 use FilamentCraft\Sections\Builtin\LocationsSection;
@@ -76,7 +76,6 @@ final class StudioPage extends Page
                 'title' => 'Come and see.',
                 'intro' => 'The shop is open at the weekend. Seconds are on a table by the door.',
                 'layout' => 'split',
-                'columns' => '1',
                 'align' => 'start',
             ], $this->blocks('location', [
                 [
@@ -88,7 +87,7 @@ final class StudioPage extends Page
                     'email' => 'studio@kilnstreet.example',
                     'hours' => 'Sat–Sun, 10:00–16:00',
                 ],
-            ]), scheme: KilnStreetSite::SCHEME),
+            ]), scheme: KilnLook::SOFT),
         ];
     }
 }

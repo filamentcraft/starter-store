@@ -31,6 +31,7 @@ final class ShopPage extends Page
                 'heading' => 'The pottery',
                 'show_filters' => true,
                 'show_price_filter' => true,
+                'show_swatches' => true,
                 'columns' => '3',
             ]),
         ];

@@ -10,6 +10,14 @@ catalog, basket and orders are plain Laravel.
   and edit them with `App\Filament\Forms\MoneyInput`.
 - `App\Storefront\CatalogStorefront` is the bridge FilamentCraft's commerce sections read
   products from and hand orders to. It is bound in `AppServiceProvider`.
+- Glazes (`App\Models\Glaze`) are the product option: the storefront turns a product's
+  offered glazes into `VariantData` with colour swatches, and `PlaceOrder` stores the glaze name
+  on the order line. The homepage's Glazes section (`App\Sections\GlazesSection`) reads them
+  through the `glazes` record source registered in `AdminPanelProvider`.
+- The Themes panel looks are `App\Themes\KilnStreetPreset`, one per `App\Themes\KilnLook`
+  case. They reuse the page blueprints, so a page change shows up in every look. Keep
+  `tests/Feature/ThemePresetsTest.php` green (`ThemePresetTester::assertStrict()`) and run
+  `php artisan filamentcraft:presets --strict`.
 - Placing and changing orders goes through `App\Actions\PlaceOrder` and
   `App\Actions\ChangeOrderStatus`, which also move stock. `OrderPlaced` fires the customer
   email and the admin notification.

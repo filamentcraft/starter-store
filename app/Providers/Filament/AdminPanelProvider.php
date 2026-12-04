@@ -4,7 +4,14 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
+use App\Enums\ProductCollection;
+use App\Filament\Resources\Glazes\GlazeResource;
+use App\Models\Builders\GlazeBuilder;
+use App\Models\Builders\ProductBuilder;
+use App\Models\Glaze;
 use App\Models\Product;
+use App\Sections\GlazesSection;
+use App\Themes\KilnStreetPreset;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -14,11 +21,14 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use FilamentCraft\Enums\RecordTone;
 use FilamentCraft\FilamentCraftPlugin;
 use FilamentCraft\Models\Site;
+use FilamentCraft\Records\EloquentRecordSource;
 use FilamentCraft\Routing\DynamicTemplateDefinition;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
@@ -60,6 +70,20 @@ class AdminPanelProvider extends PanelProvider
                 FilamentCraftPlugin::make()
                     ->singleSite()
                     ->navigationGroup('Website')
+                    ->registerSection(GlazesSection::class)
+                    ->catalogCollections(ProductCollection::options())
+                    ->withoutBuiltinThemePresets()
+                    ->themePresets([KilnStreetPreset::class])
+                    ->recordSources([
+                        EloquentRecordSource::make(GlazesSection::SOURCE, Glaze::class)
+                            ->label('Glazes')
+                            ->recordLabel('glaze')
+                            ->scope(fn (Builder $glazes): Builder => GlazeBuilder::from($glazes)->ordered())
+                            ->title('name')
+                            ->status(fn (Glaze $glaze): array => $glaze->is_active ? ['On sale', RecordTone::Success] : ['Retired', RecordTone::Gray])
+                            ->visible(fn (Builder $glazes): Builder => GlazeBuilder::from($glazes)->active()->withCount(['products' => fn (ProductBuilder $products): ProductBuilder => $products->published()]))
+                            ->form(GlazeResource::class),
+                    ])
                     ->dynamicTemplates([
                         DynamicTemplateDefinition::make('product')
                             ->path('products/{product}')

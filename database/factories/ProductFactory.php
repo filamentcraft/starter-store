@@ -26,7 +26,6 @@ class ProductFactory extends Factory
             'price' => $this->faker->numberBetween(1500, 9000),
             'stock' => $this->faker->numberBetween(5, 30),
             'images' => [],
-            'variants' => [],
             'details' => [],
             'is_published' => true,
         ];

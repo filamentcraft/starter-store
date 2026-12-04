@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Products\Schemas;
 
 use App\Filament\Forms\MoneyInput;
+use App\Filament\Resources\Glazes\Schemas\GlazeForm;
+use App\Models\Builders\GlazeBuilder;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -56,12 +57,14 @@ class ProductForm
                                 ->maxFiles(6)
                                 ->helperText('The first photo is the one on product cards.'),
                         ]),
-                    Section::make('Options')
+                    Section::make('Glazes and details')
                         ->schema([
-                            TagsInput::make('variants')
-                                ->label('Choices')
-                                ->placeholder('Add a glaze or size')
-                                ->helperText('Customers pick one of these on the product page.'),
+                            Select::make('glazes')
+                                ->relationship('glazes', 'name', fn (GlazeBuilder $query): GlazeBuilder => $query->ordered())
+                                ->multiple()
+                                ->preload()
+                                ->createOptionForm(fn (Schema $schema): Schema => GlazeForm::configure($schema))
+                                ->helperText('Shoppers pick one on the product page. Leave empty for a single finish.'),
                             KeyValue::make('details')
                                 ->keyLabel('Detail')
                                 ->valueLabel('Value')

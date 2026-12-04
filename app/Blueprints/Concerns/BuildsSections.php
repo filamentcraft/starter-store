@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Blueprints\Concerns;
 
-use App\Blueprints\KilnStreetSite;
 use App\Support\SiteImages;
 use FilamentCraft\Blueprints\BlueprintSection;
 use FilamentCraft\Sections\Contracts\Section;
+use FilamentCraft\Support\ColorSchemes;
 
 trait BuildsSections
 {
@@ -16,7 +16,7 @@ trait BuildsSections
      * @param  array<string, mixed>  $settings
      * @param  list<array<string, mixed>>  $blocks
      */
-    protected function section(string $section, array $settings = [], array $blocks = [], string $scheme = KilnStreetSite::SCHEME): BlueprintSection
+    protected function section(string $section, array $settings = [], array $blocks = [], string $scheme = ColorSchemes::INHERIT): BlueprintSection
     {
         if (array_key_exists('scheme', $section::defaults()['settings'])) {
             $settings['scheme'] = $scheme;

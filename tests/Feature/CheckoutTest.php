@@ -40,7 +40,7 @@ function checkout(string $store, int $flat = 500, int $threshold = 6000): array
 }
 
 it('turns a basket into an order and takes the items out of stock', function (): void {
-    $this->post(route('filamentcraft.cart.add'), ['slug' => 'tide-mug', 'qty' => 2, 'variant' => 'Oat', 'store' => $this->store, 'return' => '/products/tide-mug'])
+    $this->post(route('filamentcraft.cart.add'), ['slug' => 'tide-mug', 'qty' => 2, 'variant' => 'oat', 'store' => $this->store, 'return' => '/products/tide-mug'])
         ->assertRedirect('/products/tide-mug');
 
     $this->get('/checkout')->assertOk()->assertSee('You pay the courier when it arrives')->assertSee('Tide mug');
@@ -65,16 +65,18 @@ it('turns a basket into an order and takes the items out of stock', function ():
 });
 
 it('charges flat shipping under the free delivery threshold', function (): void {
-    $this->post(route('filamentcraft.cart.add'), ['slug' => 'speckle-tumbler', 'store' => $this->store]);
+    $this->post(route('filamentcraft.cart.add'), ['slug' => 'charcoal-rice-bowl', 'store' => $this->store]);
     $this->post(route('filamentcraft.cart.checkout'), checkout($this->store));
 
     $order = Order::query()->latest('id')->firstOrFail();
 
-    expect($order->shipping)->toBe(500)->and($order->total)->toBe(2900);
+    expect($order->customer_email)->toBe('owen@example.com')
+        ->and($order->shipping)->toBe(500)
+        ->and($order->total)->toBe(2700);
 });
 
 it('rejects a checkout whose shipping was tampered with', function (): void {
-    $this->post(route('filamentcraft.cart.add'), ['slug' => 'speckle-tumbler', 'store' => $this->store]);
+    $this->post(route('filamentcraft.cart.add'), ['slug' => 'charcoal-rice-bowl', 'store' => $this->store]);
 
     $this->post(route('filamentcraft.cart.checkout'), [...checkout($this->store), 'shipping_flat' => 0]);
 
@@ -91,5 +93,24 @@ it('will not sell more than is in stock', function (): void {
 
 it('refuses sold-out products at the basket', function (): void {
     $this->post(route('filamentcraft.cart.add'), ['slug' => 'night-mug', 'store' => $this->store])
+        ->assertSessionHas('fc_cart_error');
+});
+
+it('turns a glaze picked on the product page into a labelled order line', function (): void {
+    $this->post(route('filamentcraft.cart.add'), ['slug' => 'everyday-bowl', 'options' => ['glaze' => 'tenmoku'], 'store' => $this->store, 'return' => '/cart'])
+        ->assertRedirect('/cart');
+
+    $this->post(route('filamentcraft.cart.checkout'), checkout($this->store));
+
+    expect(Order::query()->with('items')->latest('id')->firstOrFail()->items->sole()->variant)->toBe('Tenmoku');
+});
+
+it('refuses a glaze the product is not made in', function (): void {
+    $this->post(route('filamentcraft.cart.add'), ['slug' => 'everyday-bowl', 'variant' => 'tide-blue', 'store' => $this->store])
+        ->assertSessionHas('fc_cart_error');
+});
+
+it('asks for a glaze before adding a product that has them', function (): void {
+    $this->post(route('filamentcraft.cart.add'), ['slug' => 'tide-mug', 'store' => $this->store])
         ->assertSessionHas('fc_cart_error');
 });

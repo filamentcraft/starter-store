@@ -6,6 +6,7 @@ namespace App\Actions;
 
 use App\Enums\OrderStatus;
 use App\Events\OrderPlaced;
+use App\Models\Glaze;
 use App\Models\Order;
 use App\Models\Product;
 use FilamentCraft\Commerce\Data\CustomerDetails;
@@ -30,12 +31,18 @@ final class PlaceOrder
                     return null;
                 }
 
+                $glaze = $this->glaze($product, $line['variant']);
+
+                if ($glaze === false) {
+                    return null;
+                }
+
                 $product->decrement('stock', $quantity);
 
                 $items[] = [
                     'product_id' => $product->getKey(),
                     'name' => $product->name,
-                    'variant' => $line['variant'],
+                    'variant' => $glaze?->name,
                     'unit_price' => $product->price,
                     'quantity' => $quantity,
                     'line_total' => $product->price * $quantity,
@@ -75,6 +82,20 @@ final class PlaceOrder
         }
 
         return $order;
+    }
+
+    /**
+     * The glaze the shopper picked, null when the product has none, false when the pick is not offered.
+     */
+    private function glaze(Product $product, ?string $slug): Glaze|false|null
+    {
+        $glazes = $product->offeredGlazes()->get();
+
+        if ($glazes->isEmpty()) {
+            return null;
+        }
+
+        return $glazes->firstWhere('slug', $slug) ?? false;
     }
 
     private function number(): string

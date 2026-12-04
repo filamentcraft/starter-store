@@ -12,10 +12,11 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable([
     'category_id', 'name', 'slug', 'sku', 'description', 'price', 'compare_at_price', 'stock',
-    'images', 'variants', 'details', 'is_published', 'is_featured', 'is_new', 'position',
+    'images', 'details', 'is_published', 'is_featured', 'is_new', 'position',
 ])]
 #[UseEloquentBuilder(ProductBuilder::class)]
 class Product extends Model
@@ -29,6 +30,22 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * @return BelongsToMany<Glaze, $this>
+     */
+    public function glazes(): BelongsToMany
+    {
+        return $this->belongsToMany(Glaze::class)->orderBy('glazes.position')->orderBy('glazes.id');
+    }
+
+    /**
+     * @return BelongsToMany<Glaze, $this>
+     */
+    public function offeredGlazes(): BelongsToMany
+    {
+        return $this->glazes()->active();
     }
 
     /**
@@ -49,7 +66,6 @@ class Product extends Model
             'compare_at_price' => 'integer',
             'stock' => 'integer',
             'images' => 'array',
-            'variants' => 'array',
             'details' => 'array',
             'is_published' => 'boolean',
             'is_featured' => 'boolean',

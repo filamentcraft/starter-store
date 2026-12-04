@@ -27,6 +27,18 @@ final class ProductBuilder extends Builder
         return $this->where('is_new', true);
     }
 
+    public function onSale(): static
+    {
+        return $this->whereColumn('compare_at_price', '>', 'price');
+    }
+
+    public function priceBetween(?int $min, ?int $max): static
+    {
+        return $this
+            ->when($min !== null, fn (self $products): self => $products->where('price', '>=', $min))
+            ->when($max !== null, fn (self $products): self => $products->where('price', '<=', $max));
+    }
+
     public function soldOut(): static
     {
         return $this->where('stock', 0);

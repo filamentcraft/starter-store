@@ -24,13 +24,13 @@ class SiteSeeder extends Seeder
         Artisan::call('filamentcraft:sync-themes');
         SiteImages::publish();
 
-        $blueprint = app(KilnStreetSite::class);
+        $blueprint = new KilnStreetSite;
         $site = $blueprint::provision();
 
         SiteImages::register($site);
 
         foreach ($blueprint->pages() as $page) {
-            $this->describe($site, app($page));
+            $this->describe($site, $page);
         }
     }
 

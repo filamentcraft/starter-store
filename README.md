@@ -6,9 +6,9 @@ arrive by email and in the panel.
 ![The Kiln Street homepage](.github/images/website.jpg)
 
 The shop is Kiln Street, a pottery in Bristol that does not exist. It comes with 19 products
-in four categories, ten sample orders, a basket and a cash-on-delivery checkout, seven
-storefront pages and the photographs to go with them. Replace the pots with what you sell and
-it is your shop.
+in four categories and six glazes, ten sample orders, a basket and a cash-on-delivery checkout,
+seven storefront pages, four ready-made looks and the photographs to go with them. Replace the
+pots with what you sell and it is your shop.
 
 Built on Laravel 13, Filament 5 and [FilamentCraft](https://filamentcraft.dev).
 
@@ -66,11 +66,30 @@ days of sales and anything sold out or running low.
 - **Orders** are created by the checkout, never by hand. Open one to confirm it, mark it shipped
   and then delivered. Cancelling puts the items back into stock. Every new order sends the
   customer a confirmation email and drops a notification into the panel's bell.
-- **Products** hold the price, stock, photos, options (sizes, glazes) and a table of details
-  shown on the product page. Drag rows to change the order they appear in the shop.
-- **Categories** group products and become filters and tiles on the storefront.
+- **Products** hold the price, stock, photos, the glazes they come in and a table of details
+  shown on the product page. Drag rows to change the order they appear in the shop. Set a
+  **Was** price to put a product in the sale collection.
+- **Glazes** are the colours a product can be ordered in. Shoppers pick one from swatches on
+  the product page (and see the swatches on product cards); the order line records it. Switch
+  a glaze off and it stops being offered everywhere without touching the products.
+- **Categories** group products and become filters, tiles and the **Shop** menu in the header.
 - **Website builder** edits the storefront pages: the homepage, the shop, the product page
   template, basket, checkout, and the two content pages.
+
+![The Glazes section, edited from the editor's side panel](.github/images/editor.jpg)
+
+In the editor, the homepage's **Glazes** section lists the glazes from your table. **Edit**
+and **Add glaze** open the same form as the panel, right over the page, and the preview updates
+when you save. The product carousels can show featured products, new arrivals, the sale
+(**Seconds and sale**) or **Gifts under £30**; pick one under the section's **Show** setting.
+
+![The Themes panel with the four Kiln Street looks](.github/images/themes.jpg)
+
+The editor's **Themes** panel offers four looks made for this shop: **Celadon** (the one it
+ships with), **Shino**, **Iron** and **Wood ash**. Each has its own colours, fonts and homepage
+layout (a photo collage, a slideshow, a split hero or a full-width banner). **Style only**
+changes colours and fonts; **Full theme** also replaces the pages, header and footer. Both
+can be undone from the panel.
 
 Payment is cash on delivery, so there is nothing to configure to take a test order. Delivery
 is £5, free over £60; both are settings on the basket and checkout sections in the editor.
@@ -81,12 +100,16 @@ To send the emails, configure `MAIL_*` in `.env`. Until then they go to the log.
 
 | Path | What it is |
 |---|---|
-| `app/Models`, `app/Models/Builders` | Products, categories, orders, and the query scopes for each |
+| `app/Models`, `app/Models/Builders` | Products, categories, glazes, orders, and the query scopes for each |
 | `app/Storefront/CatalogStorefront.php` | What the storefront sections read products from and send orders to |
 | `app/Actions` | Placing an order and changing its status, including the stock moves |
 | `app/Filament` | The panel: resources, dashboard widgets, the money input |
 | `app/Blueprints` | The storefront as first seeded: pages, header, footer, colors, fonts |
-| `database/seeders/CatalogSeeder.php` | The 19 products and their photos |
+| `app/Themes` | The four looks in the Themes panel (`KilnLook` holds each one's colours and fonts) |
+| `app/Sections`, `resources/views/sections` | The Glazes section, which reads its rows from the glazes table |
+| `app/Enums/ProductCollection.php` | The extra carousel collections (sale, gifts under £30) |
+| `database/seeders/CatalogSeeder.php` | The 19 products, six glazes and the photos |
+| `public/images/themes` | The screenshots on the theme cards |
 | `config/store.php` | Currency and the order number prefix |
 | `bin/license` | The license check that runs before `composer install` |
 
@@ -97,8 +120,13 @@ To send the emails, configure `MAIL_*` in `.env`. Until then they go to the log.
   including orders and editor changes.
 - **Currency.** Set `STORE_CURRENCY`, `STORE_CURRENCY_SYMBOL` and `STORE_ORDER_PREFIX` in
   `.env`. Prices are stored in minor units, so £12.50 is `1250`.
-- **Look.** Colors and fonts are under the gear icon in the editor's left rail, or in
-  `KilnStreetSite::siteSettings()` if you would rather seed them.
+- **Look.** Pick a look in the editor's Themes panel, or change colors and fonts under the
+  gear icon in the left rail. To change what a fresh install seeds, edit `KilnLook::Celadon`.
+  After changing a look's code, refresh its card with the theme presets agent skill's capture
+  script against `/_presets` (a local-only preview route in `routes/web.php`).
+- **Options other than glazes.** Glazes are one option with colour swatches. For sizes or
+  anything with its own price or stock, return `ProductOptionData` and `VariantData` from
+  `CatalogStorefront::toData()`; see the FilamentCraft storefront guide.
 - **Payment.** Checkout is cash on delivery. To take cards, create the order in
   `CatalogStorefront::placeOrder()` as pending and hand the customer to your payment
   provider before confirming it.
